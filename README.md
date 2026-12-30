@@ -5,6 +5,20 @@
 
 Intelligence artificielle d'audit de sécurité cryptographique et de **migration post-quantique progressive**.
 
+## Aperçu
+
+### Page d'accueil : connexion et création de compte
+
+![Page d'accueil de NdenkaCrypto](docs/screenshots/accueil.png)
+
+### Espace d'audit
+
+![Formulaires d'audit de code, de certificats et TVLA](docs/screenshots/audit.png)
+
+### Rapport d'audit (exemple de démonstration)
+
+![Rapport signé avec score, plan d'action et inventaire cryptographique](docs/screenshots/rapport.png)
+
 ## Ce que fait l'application
 
 | Module | Rôle |
