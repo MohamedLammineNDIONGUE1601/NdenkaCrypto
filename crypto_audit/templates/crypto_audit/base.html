@@ -27,7 +27,10 @@ h1{font-size:32px;margin:0 0 8px;color:var(--accent-strong)} h2{font-size:20px;m
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:18px;margin-bottom:16px;box-shadow:0 10px 28px rgba(126,96,18,.08)}
 label{display:block;font-weight:700;margin:10px 0 4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-input[type=text],input[type=number],textarea,input[type=file]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+.logout{margin-left:auto;display:flex;gap:10px;align-items:center}.logout button{margin:0;padding:5px 12px}
+audio{width:100%}
+.helptext{display:block;font-size:12.5px;color:var(--muted)}.helptext ul{margin:4px 0;padding-left:18px}
+input[type=text],input[type=password],input[type=number],textarea,input[type=file]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
 input:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);border-color:var(--accent)}
 textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 button,.btn{background:linear-gradient(135deg,var(--accent-strong),var(--accent));color:var(--accent-fg);border:1px solid var(--accent-strong);border-radius:6px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block;margin-top:12px;box-shadow:0 5px 14px rgba(167,120,8,.18)}
@@ -50,8 +53,14 @@ code,.snip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;ba
     <span class="brand-mark" aria-hidden="true"><span>N</span></span>
     <span class="brand-name">NdenkaCrypto<small>Secure Intelligence</small></span>
   </a>
+  {% if user.is_authenticated %}
   <a href="{% url 'crypto_audit:home' %}">Nouvel audit</a>
   <a href="{% url 'crypto_audit:history' %}">Historique</a>
+  <form class="logout" method="post" action="{% url 'crypto_audit:logout' %}">
+    {% csrf_token %}<span class="muted">{{ user.get_username }}</span>
+    <button type="submit">Se déconnecter</button>
+  </form>
+  {% endif %}
 </div></header>
 <main><div class="wrap">{% block content %}{% endblock %}</div></main>
 </body>

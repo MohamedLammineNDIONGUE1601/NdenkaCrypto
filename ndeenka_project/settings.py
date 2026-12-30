@@ -61,6 +61,10 @@ TIME_ZONE = "Europe/Paris"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
+LOGIN_URL = "crypto_audit:welcome"
+LOGOUT_REDIRECT_URL = "crypto_audit:welcome"
+# Fichier local non versionné (droits d'auteur) ; le lecteur est masqué s'il est absent
+NDEENKA_WELCOME_AUDIO = Path(os.environ.get("NDEENKA_WELCOME_AUDIO", BASE_DIR / "instance" / "media" / "accueil.mp4"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Limite des envois (les fichiers ne sont jamais exécutés, seulement analysés comme du texte)

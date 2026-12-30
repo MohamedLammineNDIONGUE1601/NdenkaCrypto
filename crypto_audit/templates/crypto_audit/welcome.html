@@ -1,0 +1,53 @@
+{% extends "crypto_audit/base.html" %}
+{% block title %}Bienvenue · NdenkaCrypto{% endblock %}
+{% block content %}
+<h1>Bienvenue sur NdenkaCrypto</h1>
+<p class="note">En poular (peul), <strong>« Ndenka »</strong> signifie « sécurité », « protection » ou « sauvegarde ».</p>
+<p><strong>NdenkaCrypto est une Intelligence Artificielle</strong> d'audit de sécurité cryptographique.</p>
+<p class="muted">Connectez-vous ou créez un compte pour accéder à l'audit.</p>
+
+{% if has_audio %}
+<section class="card">
+  <h2>Illustration sonore : Baaba Maal, « Samba » (Sénégal)</h2>
+  <audio id="welcome-audio" controls loop preload="auto" src="{% url 'crypto_audit:welcome_audio' %}"></audio>
+</section>
+{% endif %}
+
+<div class="grid">
+  <form class="card" method="post" action="{% url 'crypto_audit:welcome' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <h2>Se connecter</h2>
+    {{ login_form.as_p }}
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <form class="card" method="post" action="{% url 'crypto_audit:welcome' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="signup">
+    <input type="hidden" name="next" value="{{ next }}">
+    <h2>Créer un compte</h2>
+    {{ signup_form.as_p }}
+    <button type="submit">Créer mon compte</button>
+  </form>
+</div>
+
+{% if has_audio %}
+<script>
+(() => {
+  const audio = document.getElementById("welcome-audio");
+  // Les navigateurs bloquent souvent la lecture automatique : on démarre alors au premier geste.
+  audio.play().catch(() => {
+    const start = (event) => {
+      document.removeEventListener("pointerdown", start);
+      document.removeEventListener("keydown", start);
+      if (event.target !== audio) audio.play().catch(() => {});
+    };
+    document.addEventListener("pointerdown", start);
+    document.addEventListener("keydown", start);
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

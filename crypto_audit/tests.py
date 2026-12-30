@@ -2,6 +2,7 @@ import base64
 import json
 import tempfile
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import numpy as np
 from cryptography import x509
@@ -9,6 +10,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import Encoding
 from cryptography.x509.oid import NameOID
+from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from .engine.certs import analyze_pem
@@ -203,7 +205,50 @@ class ApiAndWebTests(TestCase):
                                    content_type="application/json")
         self.assertEqual(refused.status_code, 426)
 
+    def _login(self):
+        self.client.force_login(User.objects.create_user("auditeur"))
+
+    def test_web_pages_require_login(self):
+        for url in ("/", "/historique/", "/rapport/1/", "/rapport/1/export.json"):
+            self.assertRedirects(self.client.get(url), f"/accueil/?next={url}")
+        for url in ("/code/", "/certificat/", "/tvla/"):
+            self.assertRedirects(self.client.post(url), f"/accueil/?next={url}")
+
+    def test_signup_logout_login(self):
+        password = "Teranga-Audit-2026!"
+        response = self.client.post("/accueil/", {
+            "action": "signup", "next": "/historique/", "signup-username": "awa",
+            "signup-password1": password, "signup-password2": password})
+        self.assertRedirects(response, "/historique/")
+        self.assertRedirects(self.client.post("/deconnexion/"), "/accueil/")
+        response = self.client.post("/accueil/", {
+            "action": "login", "next": "https://evil.example/",
+            "login-username": "awa", "login-password": password})
+        self.assertRedirects(response, "/")
+
+    def test_bad_login_stays_on_welcome(self):
+        response = self.client.post("/accueil/", {
+            "action": "login", "login-username": "awa", "login-password": "faux"})
+        self.assertTrue(response.context["login_form"].errors)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_welcome_audio_supports_ranges(self):
+        audio = Path(self._tmp.name) / "a.mp4"
+        audio.write_bytes(b"0123456789")
+        with override_settings(NDEENKA_WELCOME_AUDIO=audio):
+            self.assertContains(self.client.get("/accueil/"), "welcome-audio")
+            self.assertEqual(self.client.get("/accueil/audio/").content, b"0123456789")
+            part = self.client.get("/accueil/audio/", HTTP_RANGE="bytes=2-4")
+            self.assertEqual((part.status_code, part.content, part["Content-Range"]),
+                             (206, b"234", "bytes 2-4/10"))
+            self.assertEqual(self.client.get("/accueil/audio/", HTTP_RANGE="bytes=-3").content, b"789")
+            self.assertEqual(self.client.get("/accueil/audio/", HTTP_RANGE="bytes=20-").status_code, 416)
+        with override_settings(NDEENKA_WELCOME_AUDIO=audio.with_name("absent.mp4")):
+            self.assertNotContains(self.client.get("/accueil/"), "welcome-audio")
+            self.assertEqual(self.client.get("/accueil/audio/").status_code, 404)
+
     def test_web_flow_and_signed_export(self):
+        self._login()
         self.assertEqual(self.client.get("/").status_code, 200)
         response = self.client.post("/code/", {"code-code": VULNERABLE_CODE}, follow=True)
         self.assertEqual(response.status_code, 200)
@@ -216,6 +261,7 @@ class ApiAndWebTests(TestCase):
         self.assertEqual(self.client.get("/historique/").status_code, 200)
 
     def test_cert_and_tvla_web(self):
+        self._login()
         r = self.client.post("/certificat/", {"cert-pem": make_cert(2048, 3650).decode()}, follow=True)
         self.assertContains(r, "vulnérable au quantique")
         bad = self.client.post("/certificat/", {"cert-pem": "nope"})

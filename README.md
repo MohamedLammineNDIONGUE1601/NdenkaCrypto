@@ -28,6 +28,10 @@ python manage.py test
 python manage.py runserver
 ```
 
+## Comptes et page d'accueil
+
+Les pages d'audit, l'historique et les rapports exigent une connexion ; la page `/accueil/` permet de se connecter ou de créer un compte. Pour l'illustration sonore, déposer un fichier dont vous avez les droits de diffusion dans `instance/media/accueil.mp4` (non versionné) ou définir `NDEENKA_WELCOME_AUDIO`.
+
 ## Variables d'environnement
 
 | Variable | Défaut | Rôle |
@@ -80,4 +84,4 @@ Vérification d'une réponse : `hybrid.verify(public_key, response.content, base
 - **Clés sur disque** : à placer dans un HSM/KMS pour un usage réel.
 - **Analyse par motifs** : faux positifs et faux négatifs possibles ; ce n'est pas un audit complet. Un TVLA sans fuite ne prouve pas l'absence de fuite.
 - Les suites `NDK1-*` sont une construction maison (KEM hybride par HKDF avec liaison au transcript, signature en composition ET). Elle n'a pas été auditée : faire relire avant un usage critique.
-- Pas d'authentification utilisateur sur l'interface web : à placer derrière un proxy authentifié.
+- L'interface web exige un compte, mais l'inscription est ouverte et **les rapports sont partagés entre tous les comptes**. Pas de limitation des tentatives de connexion : restreindre l'accès (proxy) en cas d'exposition publique.

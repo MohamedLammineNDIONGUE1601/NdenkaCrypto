@@ -1,3 +1,4 @@
+from django.contrib.auth.views import LogoutView
 from django.urls import path
 
 from . import api, views
@@ -6,6 +7,9 @@ app_name = "crypto_audit"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("accueil/", views.welcome, name="welcome"),
+    path("accueil/audio/", views.welcome_audio, name="welcome_audio"),
+    path("deconnexion/", LogoutView.as_view(), name="logout"),
     path("code/", views.scan_code, name="scan_code"),
     path("certificat/", views.scan_cert, name="scan_cert"),
     path("tvla/", views.scan_tvla, name="scan_tvla"),
