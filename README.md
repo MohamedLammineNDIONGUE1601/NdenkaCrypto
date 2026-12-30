@@ -1,6 +1,6 @@
 # NdenkaCrypto
 
-Application Django d'audit de sécurité cryptographique et de **migration post-quantique progressive**.
+Intelligence artificielle d'audit de sécurité cryptographique et de **migration post-quantique progressive**.
 
 ## Ce que fait l'application
 
