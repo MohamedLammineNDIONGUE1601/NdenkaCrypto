@@ -1,4 +1,6 @@
 Django>=5.0
+# Connexion avec Google
+django-allauth[socialaccount]>=65.0
 cryptography>=42.0
 numpy>=1.26
 # Backend PQC de développement (Python pur : lent, non résistant aux canaux auxiliaires)

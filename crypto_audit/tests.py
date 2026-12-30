@@ -226,6 +226,21 @@ class ApiAndWebTests(TestCase):
             "login-username": "awa", "login-password": password})
         self.assertRedirects(response, "/")
 
+    def test_google_button_disabled_without_credentials(self):
+        with override_settings(GOOGLE_LOGIN_ENABLED=False):
+            response = self.client.get("/accueil/")
+        self.assertContains(response, "n'est pas encore configurée")
+        self.assertNotContains(response, "/comptes/google/login/")
+
+    def test_google_button_starts_oauth_flow(self):
+        providers = {"google": {"APPS": [{"client_id": "id-de-test", "secret": "secret-de-test"}]}}
+        with override_settings(GOOGLE_LOGIN_ENABLED=True, SOCIALACCOUNT_PROVIDERS=providers):
+            self.assertContains(self.client.get("/accueil/?next=/historique/"), "/comptes/google/login/")
+            response = self.client.post("/comptes/google/login/?process=login")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].startswith("https://accounts.google.com/"))
+        self.assertIn("client_id=id-de-test", response["Location"])
+
     def test_bad_login_stays_on_welcome(self):
         response = self.client.post("/accueil/", {
             "action": "login", "login-username": "awa", "login-password": "faux"})

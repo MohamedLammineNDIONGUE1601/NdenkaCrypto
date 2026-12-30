@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>NdenkaCrypto · Audit de sécurité cryptographique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./" aria-label="NdenkaCrypto, accueil">
+    <span class="brand-mark" aria-hidden="true"><span>N</span></span>
+    <span class="brand-name">NdenkaCrypto<small>Secure Intelligence</small></span>
+  </a>
+</div></header>
+
+<main><div class="wrap">
+  <section id="welcome">
+    <h1>Bienvenue sur NdenkaCrypto</h1>
+    <p class="note">En poular (peul), <strong>« Ndenka »</strong> signifie « sécurité », « protection » ou « sauvegarde ».</p>
+    <p><strong>NdenkaCrypto est une Intelligence Artificielle</strong> d'audit de sécurité cryptographique.</p>
+    <p class="muted">Cette version en ligne audite votre code directement dans votre navigateur : rien n'est envoyé sur un serveur.</p>
+    <button type="button" id="start">Accéder à l'audit</button>
+  </section>
+
+  <section id="audit" hidden>
+    <h1>Auditer la sécurité cryptographique</h1>
+    <form class="card" id="form">
+      <p class="muted">Détecte RSA/ECC (vulnérables au quantique), algorithmes cassés, ECB, secrets en dur, RNG faibles, comparaisons non constantes.</p>
+      <label for="code">Code à auditer</label>
+      <textarea id="code" rows="10" spellcheck="false"></textarea>
+      <label for="file">ou un fichier source (1 Mo maximum)</label>
+      <input type="file" id="file">
+      <p class="error" id="error" role="alert"></p>
+      <button type="submit">Analyser le code</button>
+    </form>
+    <div id="report" aria-live="polite"></div>
+  </section>
+
+  <noscript><p class="note">JavaScript est nécessaire pour lancer l'audit.</p></noscript>
+</div></main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 """Réglages de NdenkaCrypto (développement par défaut, durcis via variables d'environnement)."""
+import json
 import os
 from pathlib import Path
 
@@ -19,6 +20,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "crypto_audit",
 ]
 
@@ -30,7 +35,28 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+# Connexion Google : activée seulement si les deux identifiants OAuth sont fournis (jamais versionnés)
+# Source : variables d'environnement, sinon le JSON téléchargé depuis la console Google
+_google_file = BASE_DIR / "instance" / "google_oauth.json"
+_google = json.loads(_google_file.read_text(encoding="utf-8-sig"))["web"] if _google_file.is_file() else {}
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID") or _google.get("client_id", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET") or _google.get("client_secret", "")
+GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+SOCIALACCOUNT_ONLY = True  # les comptes locaux restent gérés par la page d'accueil
+ACCOUNT_EMAIL_VERIFICATION = "none"
+SOCIALACCOUNT_PROVIDERS = {"google": {
+    "APPS": [{"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET}] if GOOGLE_LOGIN_ENABLED else [],
+    "SCOPE": ["profile", "email"],
+    "OAUTH_PKCE_ENABLED": True,
+}}
 
 ROOT_URLCONF = "ndeenka_project.urls"
 
@@ -62,6 +88,7 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 LOGIN_URL = "crypto_audit:welcome"
+LOGIN_REDIRECT_URL = "crypto_audit:home"
 LOGOUT_REDIRECT_URL = "crypto_audit:welcome"
 # Fichier local non versionné (droits d'auteur) ; le lecteur est masqué s'il est absent
 NDEENKA_WELCOME_AUDIO = Path(os.environ.get("NDEENKA_WELCOME_AUDIO", BASE_DIR / "instance" / "media" / "accueil.mp4"))

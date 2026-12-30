@@ -56,13 +56,14 @@ def welcome(request):
         login(request, login_form.get_user())
         return redirect(target)
     if action == "signup" and signup_form.is_valid():
-        login(request, signup_form.save())
+        login(request, signup_form.save(), backend="django.contrib.auth.backends.ModelBackend")
         return redirect(target)
     return render(request, "crypto_audit/welcome.html", {
         "login_form": login_form,
         "signup_form": signup_form,
         "next": request.POST.get("next") or request.GET.get("next") or "",
         "has_audio": settings.NDEENKA_WELCOME_AUDIO.is_file(),
+        "google_enabled": settings.GOOGLE_LOGIN_ENABLED,
     })
 
 

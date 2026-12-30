@@ -46,6 +46,27 @@ python manage.py runserver
 
 Les pages d'audit, l'historique et les rapports exigent une connexion ; la page `/accueil/` permet de se connecter ou de créer un compte. Pour l'illustration sonore, déposer un fichier dont vous avez les droits de diffusion dans `instance/media/accueil.mp4` (non versionné) ou définir `NDEENKA_WELCOME_AUDIO`.
 
+### Connexion avec Google
+
+1. Dans la [console Google Cloud](https://console.cloud.google.com/apis/credentials), configurer l'écran de consentement puis créer un **ID client OAuth** de type « Application Web ».
+2. Ajouter l'URI de redirection autorisée `http://127.0.0.1:8000/comptes/google/login/callback/` (et l'équivalent `https://` de votre domaine en production).
+3. Télécharger le JSON du client et l'enregistrer sous `instance/google_oauth.json` (dossier ignoré par Git), puis redémarrer le serveur. À défaut, définir des variables d'environnement, sans jamais versionner les identifiants :
+
+```powershell
+$env:GOOGLE_CLIENT_ID="..."
+$env:GOOGLE_CLIENT_SECRET="..."
+python manage.py migrate
+python manage.py runserver
+```
+
+Sans ces identifiants, le bouton « Continuer avec Google » est désactivé. Tout compte Google autorisé par l'écran de consentement peut alors s'inscrire.
+
+## Version en ligne (GitHub Pages)
+
+`docs/` contient une version statique (HTML, CSS, JS) : accueil et audit de code exécuté dans le navigateur. Les comptes, l'historique, les certificats, le TVLA et la signature des rapports restent réservés à l'application Django. Les règles de `docs/app.js` recopient `crypto_audit/engine/rules.py` : les modifier ensemble.
+
+Publication : **Settings → Pages → Deploy from a branch → `main` / `/docs`**. Le site est alors servi sur <https://mohamedlamminendiongue1601.github.io/NdenkaCrypto/>.
+
 ## Variables d'environnement
 
 | Variable | Défaut | Rôle |

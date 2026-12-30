@@ -13,6 +13,19 @@
 </section>
 {% endif %}
 
+<section class="card">
+  {% if google_enabled %}
+  {% load socialaccount %}
+  <form method="post" action="{% provider_login_url 'google' process='login' next=next %}">
+    {% csrf_token %}
+    <button class="google" type="submit">Continuer avec Google</button>
+  </form>
+  {% else %}
+  <button class="google" type="button" disabled>Continuer avec Google</button>
+  <p class="muted">La connexion Google n'est pas encore configurée sur ce serveur.</p>
+  {% endif %}
+</section>
+
 <div class="grid">
   <form class="card" method="post" action="{% url 'crypto_audit:welcome' %}">
     {% csrf_token %}
