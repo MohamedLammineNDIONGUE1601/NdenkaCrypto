@@ -65,7 +65,11 @@ Sans ces identifiants, le bouton « Continuer avec Google » est désactivé. To
 
 `docs/` contient une version statique (HTML, CSS, JS) : accueil et audit de code exécuté dans le navigateur. Les comptes, l'historique, les certificats, le TVLA et la signature des rapports restent réservés à l'application Django. Les règles de `docs/app.js` recopient `crypto_audit/engine/rules.py` : les modifier ensemble.
 
-Publication : **Settings → Pages → Deploy from a branch → `main` / `/docs`**. Le site est alors servi sur <https://mohamedlamminendiongue1601.github.io/NdenkaCrypto/>.
+Le site est servi sur <https://mohamedlamminendiongue1601.github.io/NdenkaCrypto/> depuis la branche `gh-pages`. Après une modification de `docs/`, la republier avec :
+
+```powershell
+git subtree push --prefix docs origin gh-pages
+```
 
 ## Variables d'environnement
 
