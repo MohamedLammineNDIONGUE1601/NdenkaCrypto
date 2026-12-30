@@ -1,5 +1,8 @@
 # NdenkaCrypto
 
+# Ndenka en poular qui signifie sécuriser.
+# Crypto, c'est l'abrégé du mot Cryptographie
+
 Intelligence artificielle d'audit de sécurité cryptographique et de **migration post-quantique progressive**.
 
 ## Ce que fait l'application
