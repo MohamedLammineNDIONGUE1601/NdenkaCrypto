@@ -1,0 +1,10 @@
+Django>=5.0
+cryptography>=42.0
+numpy>=1.26
+# Backend PQC de développement (Python pur : lent, non résistant aux canaux auxiliaires)
+kyber-py>=1.0
+dilithium-py>=1.0
+# Production : installer liboqs + liboqs-python (paquet `oqs`) ; il est détecté automatiquement
+# liboqs-python
+# Optionnel : explications générées par Claude (NDEENKA_USE_LLM=1 + ANTHROPIC_API_KEY)
+anthropic>=0.40

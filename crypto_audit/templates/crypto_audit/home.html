@@ -1,0 +1,39 @@
+{% extends "crypto_audit/base.html" %}
+{% block content %}
+<h1>Auditer la sécurité cryptographique</h1>
+<p class="muted">Inventaire des algorithmes, préparation de la migration post-quantique (cible : {{ target_year }}), PKI et fuites par canaux auxiliaires. Les fichiers sont analysés comme du texte et ne sont jamais exécutés.</p>
+
+<div class="grid">
+  <form class="card" method="post" action="{% url 'crypto_audit:scan_code' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2>1. Code source</h2>
+    <p class="muted">Détecte RSA/ECC (vulnérables au quantique), algorithmes cassés, ECB, secrets en dur, RNG faibles, comparaisons non constantes.</p>
+    {{ code_form.non_field_errors }}
+    {% for field in code_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}
+    <button type="submit">Analyser le code</button>
+  </form>
+
+  <form class="card" method="post" action="{% url 'crypto_audit:scan_cert' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2>2. Certificats / PKI</h2>
+    <p class="muted">Algorithme, taille de clé, durée de vie : repère les racines et signatures à migrer en priorité.</p>
+    {{ cert_form.non_field_errors }}
+    {% for field in cert_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}
+    <button type="submit">Analyser les certificats</button>
+  </form>
+
+  <form class="card" method="post" action="{% url 'crypto_audit:scan_tvla' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h2>3. Canaux auxiliaires (TVLA)</h2>
+    <p class="muted">CSV : première colonne = groupe (fixe/aléatoire ou 0/1), puis les échantillons de chaque trace. Test de Welch par échantillon.</p>
+    {{ tvla_form.non_field_errors }}
+    {% for field in tvla_form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}
+    <button type="submit">Lancer le test</button>
+  </form>
+</div>
+
+{% if recent %}
+<div class="card"><h2>Derniers rapports</h2>
+<ul>{% for r in recent %}<li><a href="{% url 'crypto_audit:report' r.pk %}">{{ r.title }}</a> <span class="muted">({{ r.get_kind_display }}, {{ r.created_at|date:"d/m/Y H:i" }})</span></li>{% endfor %}</ul></div>
+{% endif %}
+{% endblock %}

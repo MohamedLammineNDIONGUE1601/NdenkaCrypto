@@ -1,0 +1,71 @@
+{% extends "crypto_audit/base.html" %}
+{% block title %}{{ report.title }} · NdenkaCrypto{% endblock %}
+{% block content %}
+{% with d=report.data %}
+<h1>{{ report.title }}</h1>
+<p class="muted">{{ report.get_kind_display }} · {{ report.created_at|date:"d/m/Y H:i" }}</p>
+{% if d.sig %}<p class="muted">Rapport signé ({{ d.sig.suite }}) · empreinte de clé {{ d.sig.key_fingerprint }} · <a href="{% url 'crypto_audit:export' report.pk %}">Exporter en JSON signé</a></p>{% endif %}
+
+{% if report.kind == "code" %}
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Score</span><b>{{ d.score }}/100</b>{{ d.score_label }}</div>
+    <div class="kpi"><span class="muted">Constats</span><b>{{ d.findings_total }}</b>{{ d.lines }} lignes analysées</div>
+    <div class="kpi"><span class="muted">Vulnérable au quantique</span><b>{{ d.quantum_vulnerable }}</b>occurrences</div>
+    <div class="kpi"><span class="muted">Post-quantique</span><b>{{ d.pqc }}</b>occurrences</div>
+  </div>
+  <div class="note"><b>État de préparation :</b> {{ d.readiness }}</div>
+  {% if d.ai %}<div class="card"><h2>Plan d'action (généré par IA)</h2><div style="white-space:pre-wrap">{{ d.ai }}</div></div>{% endif %}
+
+  {% if d.plan %}<div class="card"><h2>Plan d'action</h2><ol>
+    {% for p in d.plan %}<li><span class="badge sev-{{ p.severity }}">{{ p.severity_label }}</span> <b>{{ p.title }}</b> ({{ p.count }}) <br><span class="muted">{{ p.advice }}</span></li>{% endfor %}
+  </ol></div>{% endif %}
+
+  {% if d.inventory %}<div class="card table-scroll"><h2>Inventaire cryptographique</h2><table>
+    <tr><th>Algorithme</th><th>Catégorie</th><th>Occurrences</th></tr>
+    {% for i in d.inventory %}<tr><td>{{ i.algorithm }}</td><td>{{ i.category }}</td><td>{{ i.count }}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+
+  <div class="card table-scroll"><h2>Constats détaillés</h2>
+  {% if d.findings %}<table>
+    <tr><th>Sévérité</th><th>Ligne</th><th>Constat</th><th>Extrait</th></tr>
+    {% for f in d.findings %}<tr><td><span class="badge sev-{{ f.severity }}">{{ f.severity_label }}</span></td><td>{{ f.line }}</td><td>{{ f.title }}</td><td><span class="snip">{{ f.snippet }}</span></td></tr>{% endfor %}
+  </table>{% else %}<p class="muted">Aucun motif à risque détecté.</p>{% endif %}
+  <p class="muted">Analyse statique par motifs : vérifier chaque constat manuellement (faux positifs possibles).</p></div>
+
+{% elif report.kind == "cert" %}
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Score</span><b>{{ d.score }}/100</b>{{ d.score_label }}</div>
+    <div class="kpi"><span class="muted">Certificats</span><b>{{ d.certs|length }}</b>dans la chaîne</div>
+    <div class="kpi"><span class="muted">Vulnérables au quantique</span><b>{{ d.quantum_vulnerable }}</b>cible {{ d.target_year }}</div>
+  </div>
+  {% if d.ai %}<div class="card"><h2>Plan d'action (généré par IA)</h2><div style="white-space:pre-wrap">{{ d.ai }}</div></div>{% endif %}
+  {% for c in d.certs %}
+  <div class="card">
+    <h2>{{ c.subject }}</h2>
+    <p class="muted">Émetteur : {{ c.issuer }}{% if c.self_signed %} (auto-signé){% endif %}{% if c.is_ca %} · autorité (CA){% endif %}</p>
+    <table>
+      <tr><th>Clé publique</th><td>{{ c.key }}</td></tr>
+      <tr><th>Hachage de signature</th><td>{{ c.signature_hash }}</td></tr>
+      <tr><th>Validité</th><td>{{ c.not_before }} → {{ c.not_after }} ({{ c.days_left }} jours restants)</td></tr>
+    </table>
+    {% for f in c.findings %}<div class="note"><span class="badge sev-{{ f.severity }}">{{ f.severity_label }}</span> <b>{{ f.title }}</b><br><span class="muted">{{ f.detail }}</span></div>{% endfor %}
+  </div>
+  {% endfor %}
+
+{% else %}
+  <div class="kpis">
+    <div class="kpi"><span class="muted">Traces</span><b>{{ d.n_a }} + {{ d.n_b }}</b>{{ d.labels.0 }} / {{ d.labels.1 }}</div>
+    <div class="kpi"><span class="muted">Échantillons</span><b>{{ d.n_samples }}</b>par trace</div>
+    <div class="kpi"><span class="muted">Max |t|</span><b>{{ d.max_abs_t|floatformat:1 }}</b>seuil {{ d.threshold }}</div>
+    <div class="kpi"><span class="muted">Points au-dessus du seuil</span><b>{{ d.n_leaky }}</b></div>
+  </div>
+  <div class="note"><b>{{ d.verdict }}</b></div>
+  {% if d.ai %}<div class="card"><h2>Plan d'action (généré par IA)</h2><div style="white-space:pre-wrap">{{ d.ai }}</div></div>{% endif %}
+  <div class="card"><h2>|t| par échantillon</h2>{{ d.svg|safe }}<p class="muted">Ligne rouge pointillée : seuil de détection.</p></div>
+  {% if d.top_points %}<div class="card table-scroll"><h2>Points les plus fuyants</h2><table>
+    <tr><th>Échantillon</th><th>t</th></tr>
+    {% for p in d.top_points %}<tr><td>{{ p.index }}</td><td>{{ p.t|floatformat:2 }}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+{% endif %}
+{% endwith %}
+{% endblock %}

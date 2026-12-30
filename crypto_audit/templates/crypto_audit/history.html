@@ -1,0 +1,13 @@
+{% extends "crypto_audit/base.html" %}
+{% block title %}Historique · NdenkaCrypto{% endblock %}
+{% block content %}
+<h1>Historique</h1>
+<div class="card table-scroll">
+<table>
+<tr><th>Date</th><th>Type</th><th>Titre</th><th>Score</th></tr>
+{% for r in reports %}
+<tr><td>{{ r.created_at|date:"d/m/Y H:i" }}</td><td>{{ r.get_kind_display }}</td><td><a href="{% url 'crypto_audit:report' r.pk %}">{{ r.title }}</a></td><td>{% if r.score is not None %}{{ r.score }}/100{% else %}n/a{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Aucun rapport pour le moment.</td></tr>
+{% endfor %}
+</table></div>
+{% endblock %}
